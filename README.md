@@ -4,7 +4,7 @@ Turn a photo into paintable outlines, a step-by-step layer plan and mixing recip
 
 acrylik runs entirely in your browser. Your photos never leave your device: there is no account, no upload and no tracking.
 
-**Status:** early development, not usable yet.
+**Status:** early development. Paint mixing works; photos, outlines and the layer plan are not built yet.
 
 ## Planned for version 1
 
@@ -15,6 +15,19 @@ acrylik runs entirely in your browser. Your photos never leave your device: ther
 
 Recipes are a starting point, not an exact color match. Portraits are not supported.
 
+## Development
+
+Needs Node.js 24 or newer.
+
+```
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
 ## License
 
 [MIT](LICENSE)
+
+Licenses and credits for third-party work are in [third-party-notices.txt](public/third-party-notices.txt).
