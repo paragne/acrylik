@@ -117,3 +117,80 @@ footer,
   display: flex;
   flex-direction: column;
 }
+
+input {
+  min-height: 2.75rem;
+  color: inherit;
+  font: inherit;
+}
+
+input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--text);
+}
+
+input[type='text'] {
+  width: 100%;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+input[aria-invalid='true'] {
+  border-width: 3px;
+}
+
+.slider-row,
+.hex-row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.error {
+  margin: 0.25rem 0 0 6.5rem;
+}
+
+.error:empty {
+  display: none;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1rem;
+}
+
+.comparison[hidden] {
+  display: none;
+}
+
+.color-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.color-card .swatch {
+  height: 6rem;
+  margin-bottom: 0.25rem;
+  border-radius: 0;
+}
+
+.hex {
+  min-height: 1.5rem;
+  color: var(--muted);
+}
+
+/* Room for the usual result, so the paint list does not jump. */
+.recipe {
+  min-height: 7.5rem;
+}
+
+.recipe-parts {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
