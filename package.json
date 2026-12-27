@@ -1,0 +1,27 @@
+{
+  "name": "acrylik",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turn a photo into paintable outlines, a layer plan and mixing recipes.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "test": "vitest run --dir src",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "spectral.js": "3.0.0"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

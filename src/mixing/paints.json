@@ -1,0 +1,322 @@
+[
+ {
+  "id": 1,
+  "name": "Titanium white",
+  "swatch": "#fafaf8",
+  "mix": [
+   250,
+   250,
+   248
+  ],
+  "tinting": 1,
+  "publishedLab": [
+   98.25,
+   -0.74,
+   1.24
+  ],
+  "publishedTint": null,
+  "hueReferenceLab": null,
+  "source": "HB 1380"
+ },
+ {
+  "id": 2,
+  "name": "Mars black",
+  "swatch": "#3e3c3c",
+  "mix": [
+   62,
+   60,
+   60
+  ],
+  "tinting": 3.3687,
+  "publishedLab": [
+   25.47,
+   0.81,
+   0.42
+  ],
+  "publishedTint": 67.81,
+  "hueReferenceLab": null,
+  "source": "HB 1200"
+ },
+ {
+  "id": 3,
+  "name": "Lemon (light) yellow",
+  "swatch": "#fdd800",
+  "mix": [
+   253,
+   216,
+   0
+  ],
+  "tinting": 0.6978,
+  "publishedLab": [
+   86.94,
+   -3.48,
+   87.5
+  ],
+  "publishedTint": 96.31,
+  "hueReferenceLab": null,
+  "source": "HB Hansa Yellow Light"
+ },
+ {
+  "id": 4,
+  "name": "Cadmium yellow medium hue",
+  "swatch": "#ffbc00",
+  "mix": [
+   255,
+   188,
+   0
+  ],
+  "tinting": 0.9837,
+  "publishedLab": [
+   81.78,
+   17.17,
+   89.03
+  ],
+  "publishedTint": 93.75,
+  "hueReferenceLab": null,
+  "source": "Fluid 2428"
+ },
+ {
+  "id": 5,
+  "name": "Yellow ochre",
+  "swatch": "#b97e44",
+  "mix": [
+   185,
+   126,
+   68
+  ],
+  "tinting": 0.9203,
+  "publishedLab": [
+   57.59,
+   17.08,
+   40.26
+  ],
+  "publishedTint": 91.1,
+  "hueReferenceLab": null,
+  "source": "Fluid 2407"
+ },
+ {
+  "id": 6,
+  "name": "Cadmium orange hue",
+  "swatch": "#ff6e1e",
+  "mix": [
+   255,
+   110,
+   30
+  ],
+  "tinting": 1.3888,
+  "publishedLab": [
+   64.23,
+   52.92,
+   66.43
+  ],
+  "publishedTint": 85.5,
+  "hueReferenceLab": null,
+  "source": "OPEN 7070 (genuine cadmium)"
+ },
+ {
+  "id": 7,
+  "name": "Cadmium red hue",
+  "swatch": "#b33b36",
+  "mix": [
+   179,
+   59,
+   54
+  ],
+  "tinting": 2.2382,
+  "publishedLab": [
+   42.75,
+   48.31,
+   30.02
+  ],
+  "publishedTint": 73.39,
+  "hueReferenceLab": null,
+  "source": "Fluid 2425"
+ },
+ {
+  "id": 8,
+  "name": "Alizarin crimson hue",
+  "swatch": "#513d3f",
+  "mix": [
+   81,
+   61,
+   63
+  ],
+  "tinting": 2.6711,
+  "publishedLab": [
+   27.94,
+   9.37,
+   2.19
+  ],
+  "publishedTint": 73.1,
+  "hueReferenceLab": null,
+  "source": "HB 1450"
+ },
+ {
+  "id": 9,
+  "name": "Dioxazine purple",
+  "swatch": "#3f393b",
+  "mix": [
+   21,
+   17,
+   57
+  ],
+  "tinting": 3.0473,
+  "publishedLab": [
+   24.76,
+   2.81,
+   -0.17
+  ],
+  "publishedTint": 67.34,
+  "hueReferenceLab": [
+   52.21,
+   18.39,
+   -35.67
+  ],
+  "source": "HB 1150; ref Light Violet 1568"
+ },
+ {
+  "id": 10,
+  "name": "Ultramarine blue",
+  "swatch": "#343476",
+  "mix": [
+   21,
+   51,
+   157
+  ],
+  "tinting": 1.5754,
+  "publishedLab": [
+   25.12,
+   20.69,
+   -38.06
+  ],
+  "publishedTint": 79.94,
+  "hueReferenceLab": [
+   65.18,
+   1.27,
+   -40.43
+  ],
+  "source": "Fluid 2400; ref Light Ultramarine 2366"
+ },
+ {
+  "id": 11,
+  "name": "Phthalo blue",
+  "swatch": "#373a57",
+  "mix": [
+   1,
+   59,
+   123
+  ],
+  "tinting": 2.5182,
+  "publishedLab": [
+   25.45,
+   6.38,
+   -17.64
+  ],
+  "publishedTint": 71.17,
+  "hueReferenceLab": [
+   82.54,
+   -17.38,
+   -19.16
+  ],
+  "source": "Fluid 2255 GS; ref Light Phthalo Blue 2377"
+ },
+ {
+  "id": 12,
+  "name": "Cerulean blue hue",
+  "swatch": "#006995",
+  "mix": [
+   0,
+   105,
+   149
+  ],
+  "tinting": 0.903,
+  "publishedLab": [
+   41,
+   -11.46,
+   -32.36
+  ],
+  "publishedTint": 87.78,
+  "hueReferenceLab": null,
+  "source": "Fluid 2050 (genuine cerulean chromium)"
+ },
+ {
+  "id": 13,
+  "name": "Phthalo green",
+  "swatch": "#2b4446",
+  "mix": [
+   1,
+   73,
+   54
+  ],
+  "tinting": 1.7447,
+  "publishedLab": [
+   26.94,
+   -8.55,
+   -4.62
+  ],
+  "publishedTint": 78.54,
+  "hueReferenceLab": [
+   53.17,
+   -47.38,
+   -0.29
+  ],
+  "source": "Fluid 2270; ref Light Turquoise 1564 (contains some blue)"
+ },
+ {
+  "id": 14,
+  "name": "Light green",
+  "swatch": "#8cc64e",
+  "mix": [
+   140,
+   198,
+   78
+  ],
+  "tinting": 1.0661,
+  "publishedLab": [
+   73.99,
+   -38.39,
+   53
+  ],
+  "publishedTint": 92.61,
+  "hueReferenceLab": null,
+  "source": "HB 1560 YS"
+ },
+ {
+  "id": 15,
+  "name": "Burnt sienna",
+  "swatch": "#70453a",
+  "mix": [
+   112,
+   69,
+   58
+  ],
+  "tinting": 1.7933,
+  "publishedLab": [
+   33.96,
+   17.64,
+   14.17
+  ],
+  "publishedTint": 80.56,
+  "hueReferenceLab": null,
+  "source": "Fluid 2020"
+ },
+ {
+  "id": 16,
+  "name": "Burnt umber",
+  "swatch": "#4b3f3a",
+  "mix": [
+   75,
+   63,
+   58
+  ],
+  "tinting": 1.4843,
+  "publishedLab": [
+   27.64,
+   4.36,
+   4.6
+  ],
+  "publishedTint": 83.74,
+  "hueReferenceLab": null,
+  "source": "OPEN 7030"
+ }
+]
