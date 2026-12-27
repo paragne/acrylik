@@ -1,0 +1,119 @@
+:root {
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --muted: #595959;
+  --border: #767676;
+
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161616;
+    --text: #ededed;
+    --muted: #b0b0b0;
+    --border: #8a8a8a;
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0.5rem 0;
+}
+
+a {
+  display: inline-block;
+  padding: 0.625rem 0;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+footer {
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+footer,
+.note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.swatch {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  forced-color-adjust: none;
+}
+
+.paint-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paint-row {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr 3.5rem 3.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+
+.paint-row .swatch {
+  height: 2.5rem;
+}
+
+.paint-header {
+  align-items: end;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.paint-tube {
+  grid-column: 3;
+}
+
+.paint-tint {
+  grid-column: 4;
+}
+
+.paint-number {
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.paint-label {
+  display: flex;
+  flex-direction: column;
+}
