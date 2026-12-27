@@ -68,3 +68,55 @@ export function buildTable(): TableRow[] {
   });
   return table;
 }
+
+export interface Solution {
+  /** Largest amount first. */
+  parts: Part[];
+  predicted: Lab;
+  /** Predicted color, lowercase. */
+  hex: string;
+  /** OKLab distance from the target. */
+  distance: number;
+  /** The paints cannot reach the target; this is the nearest mix. */
+  outOfRange: boolean;
+}
+
+/** Each extra tube must bring the mix at least this much closer. */
+const EXTRA_TUBE_PENALTY = 0.008;
+const OUT_OF_RANGE = 0.06;
+
+export function toLab(hex: string): Lab {
+  return new spectral.Color(hex).OKLab;
+}
+
+export function solve(target: Lab, table: readonly TableRow[]): Solution {
+  let best: TableRow | undefined;
+  let bestScore = Infinity;
+  let distance = Infinity;
+  for (const row of table) {
+    const d = Math.hypot(row.lab[0] - target[0], row.lab[1] - target[1], row.lab[2] - target[2]);
+    const score = d + EXTRA_TUBE_PENALTY * (row.recipe.length - 1);
+    if (score < bestScore) {
+      best = row;
+      bestScore = score;
+      distance = d;
+    }
+  }
+  if (!best) throw new RangeError('The recipe table is empty');
+  return {
+    parts: [...best.recipe].sort((a, b) => b.parts - a.parts),
+    predicted: best.lab,
+    hex: mix(best.recipe).toString().toLowerCase(),
+    distance,
+    outOfRange: distance > OUT_OF_RANGE,
+  };
+}
+
+const WET_LAYER_CM = 0.015;
+const WASTE = 1.3;
+const MIN_ML = 1;
+
+/** Rough amount of paint for an area, one coat. */
+export function paintMillilitres(areaCm2: number): number {
+  return Math.max(MIN_ML, areaCm2 * WET_LAYER_CM * WASTE);
+}
