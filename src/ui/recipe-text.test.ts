@@ -18,7 +18,7 @@ test('one strong paint', () =>
   expect(strongNote([p(1, 4), p(11, 1)])).toBe('Phthalo blue is strong. Add it a little at a time.'));
 
 test('two strong paints', () =>
-  expect(strongNote([p(9, 20), p(13, 1)])).toBe(
+  expect(strongNote([p(1, 4), p(9, 1), p(13, 1)])).toBe(
     'Dioxazine purple and Phthalo green are strong. Add them a little at a time.',
   ));
 
@@ -26,3 +26,11 @@ test('three strong paints', () =>
   expect(strongNote([p(2, 1), p(9, 1), p(11, 1)])).toBe(
     'Mars black, Dioxazine purple and Phthalo blue are strong. Add them a little at a time.',
   ));
+
+test('a strong paint that is most of the mix is not called out', () => {
+  expect(strongNote([p(13, 12), p(7, 1)])).toBeNull();
+  expect(strongNote([p(9, 20), p(13, 1)])).toBe('Phthalo green is strong. Add it a little at a time.');
+});
+
+test('a strong paint in equal parts is called out', () =>
+  expect(strongNote([p(11, 1), p(1, 1)])).toBe('Phthalo blue is strong. Add it a little at a time.'));
