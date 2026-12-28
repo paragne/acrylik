@@ -33,6 +33,11 @@ describe('mergeRegions', () => {
     });
     expect([...out]).toEqual([0, 1]);
   });
+  it('joins neighbors of the same color even below the target', () => {
+    const labels = Int32Array.from([0, 1, 2]);
+    const out = mergeRegions(labels, gray([0.5, 0.501, 0.8]), 3, 1, { lightnessWeight: 1, minPixels: 1, sameWithin: 0.005 });
+    expect([...out]).toEqual([0, 0, 1]);
+  });
   it('handles many regions quickly', () => {
     const side = 200;
     const labels = Int32Array.from({ length: side * side }, (_, i) => i);

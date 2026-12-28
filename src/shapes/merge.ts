@@ -6,6 +6,8 @@ export interface MergeOptions {
   minPixels: number;
   /** Keep merging the most similar neighbors until this many regions remain. */
   target?: number;
+  /** Neighbors no further apart than this are one region. */
+  sameWithin?: number;
   /** Pixels in different groups are never joined. */
   group?: Int32Array;
 }
@@ -18,7 +20,7 @@ export function mergeRegions(
   lab: Float32Array,
   width: number,
   height: number,
-  { lightnessWeight, minPixels, target, group }: MergeOptions,
+  { lightnessWeight, minPixels, target, sameWithin, group }: MergeOptions,
 ): Int32Array {
   const index = new Map<number, number>();
   const region = new Int32Array(labels.length);
@@ -99,6 +101,22 @@ export function mergeRegions(
     }
     join(best, a);
     queueSmall(best);
+  }
+
+  if (sameWithin !== undefined) {
+    for (let a = 0; a < area.length; a++) {
+      if (parent[a] !== a) continue;
+      for (let joined = true; joined;) {
+        joined = false;
+        for (const n of neighbors[a]!) {
+          if (distance(a, n) <= sameWithin) {
+            join(a, n);
+            joined = true;
+            break;
+          }
+        }
+      }
+    }
   }
 
   if (target !== undefined && count > target) {
