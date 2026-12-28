@@ -34,6 +34,7 @@ async function finished(page) {
 }
 
 const times = {};
+const edits = [];
 const record = (name, text) => {
   const [preview, full] = text.match(/[\d.]+(?= s)/g).map(Number);
   (times[name] ??= []).push({ preview, full });
@@ -55,9 +56,15 @@ try {
     const svg = page.locator('svg.preview-svg');
     const named = name => page.getByRole('button', { name, exact: true });
     const count = () => page.locator('path[data-shape]').count();
-    const press = async name => {
+    /** Waits until the app says it has finished the edit, and notes how long that took. */
+    const settled = async start => {
+      await page.waitForFunction(() => !document.querySelector('.status').textContent, undefined, { timeout: 60_000 });
+      edits.push((Date.now() - start) / 1000);
+    };
+    const press = async (name, edit = true) => {
+      const start = Date.now();
       await named(name).click();
-      await page.waitForTimeout(2000);
+      if (edit) await settled(start);
     };
     /** The box after scrolling to it: positions are relative to the window. */
     const onScreen = async () => {
@@ -69,23 +76,24 @@ try {
     if (!(await page.locator('#object').inputValue())) problems.push('tapping the preview selected nothing');
     const depth = await page.locator('fieldset button[aria-pressed="false"]:has-text("Foreground")').count();
     await press(depth ? 'Foreground' : 'Background');
-    await press('Less detail');
+    await press('Less detail', false);
     box = await onScreen();
     const before = await count();
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5, { steps: 20 });
+    const stroked = Date.now();
     await page.mouse.up();
-    await page.waitForTimeout(2000);
+    await settled(stroked);
     const after = await count();
     console.log(`${width} ${scheme} brush: ${before} -> ${after} shapes`);
     await press('Undo');
     await press('Redo');
-    if ((await count()) !== after) problems.push('redo did not restore the shapes');
+    if ((await count()) !== after) problems.push(`redo did not restore the shapes: ${before} -> ${after} -> ${await count()}, status '${await page.locator('.status').textContent()}'`);
     const notes = await page.locator('[role="alert"]').textContent();
     if (notes) console.log(`${width} ${scheme}: ${notes}`);
     if (await page.getByRole('button', { name: 'Undo', exact: true }).isDisabled()) problems.push('nothing to undo after editing');
-    await press('Simple');
+    await press('Simple', false);
     await finished(page);
     if (await page.getByRole('button', { name: 'Undo', exact: true }).isDisabled()) console.log(`${width} ${scheme}: no edit survived the preset change`);
     await page.waitForTimeout(500);
@@ -116,5 +124,6 @@ for (const [name, list] of Object.entries(times)) {
   const show = key => `${at(list.map(t => t[key]), 0.5)} / ${at(list.map(t => t[key]), 0.95)} s`;
   console.log(`${name.padEnd(16)} preview p50/p95 ${show('preview')}, full ${show('full')} (n=${list.length})`);
 }
+console.log(`edits            p50/p95 ${at(edits, 0.5).toFixed(1)} / ${at(edits, 0.95).toFixed(1)} s (n=${edits.length})`);
 console.log(problems.length ? problems.join('\n') : 'No errors, no outside requests, no sideways scroll.');
 process.exitCode = problems.length ? 1 : 0;
