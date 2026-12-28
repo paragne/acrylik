@@ -16,9 +16,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "clipper2-ts": "3.0.1",
     "spectral.js": "3.0.0"
   },
   "devDependencies": {
+    "fast-png": "8.0.0",
     "happy-dom": "21.0.4",
     "typescript": "7.1.2",
     "vite": "8.4.6",
