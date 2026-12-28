@@ -102,6 +102,14 @@ describe('editor', () => {
     button('Middle').click();
     expect(client.edit).toHaveBeenCalledWith({ op: 'setDepth', at: [150, 150], depth: 'middle' });
   });
+  it('maps taps correctly when the preview is letterboxed', async () => {
+    await show();
+    // 100 pixels of blank margin on each side.
+    svg().getBoundingClientRect = () => ({ left: 0, top: 0, width: 479.4, height: 355.6 }) as DOMRect;
+    // 80 mm into the drawing, which stretching to the whole element would read as 105 mm.
+    tap(180, 40);
+    expect(root.querySelector<HTMLSelectElement>('#object')!.value).toBe('1');
+  });
   it('paints a detail stroke', async () => {
     await show();
     button('More detail').click();

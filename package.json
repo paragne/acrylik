@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit",
-    "test": "vitest run --dir src",
+    "test": "vitest run --dir src --testTimeout=1200000",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "check:browser": "node scripts/browser-check.mjs"

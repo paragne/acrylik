@@ -51,25 +51,34 @@ try {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (overflow > 0) problems.push(`${width}px scrolls sideways by ${overflow}px`);
 
-    // Select, change depth, add and remove detail, undo, redo, change the preset.
-    const box = await page.locator('svg.preview-svg').boundingBox();
-    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
-    const selected = await page.locator('#object').inputValue();
-    if (!selected) problems.push('tapping the preview selected nothing');
+    // Select, change depth, simplify with the brush, undo, redo, change the preset.
+    const svg = page.locator('svg.preview-svg');
+    const named = name => page.getByRole('button', { name, exact: true });
     const count = () => page.locator('path[data-shape]').count();
     const press = async name => {
-      await page.getByRole('button', { name, exact: true }).click();
-      await page.waitForTimeout(1500);
+      await named(name).click();
+      await page.waitForTimeout(2000);
     };
+    /** The box after scrolling to it: positions are relative to the window. */
+    const onScreen = async () => {
+      await svg.evaluate(e => e.scrollIntoView({ block: 'center' }));
+      return svg.boundingBox();
+    };
+    let box = await onScreen();
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    if (!(await page.locator('#object').inputValue())) problems.push('tapping the preview selected nothing');
     const depth = await page.locator('fieldset button[aria-pressed="false"]:has-text("Foreground")').count();
     await press(depth ? 'Foreground' : 'Background');
     await press('Less detail');
-    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
+    box = await onScreen();
+    const before = await count();
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5, { steps: 10 });
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5, { steps: 20 });
     await page.mouse.up();
     await page.waitForTimeout(2000);
     const after = await count();
+    console.log(`${width} ${scheme} brush: ${before} -> ${after} shapes`);
     await press('Undo');
     await press('Redo');
     if ((await count()) !== after) problems.push('redo did not restore the shapes');

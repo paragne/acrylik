@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildTable } from '../mixing/mixer';
 import { scene } from '../shapes/test-scene';
 import { DEFAULT_CANVAS, DEFAULT_SETTINGS, type Pixels } from '../shapes/types';
@@ -48,6 +48,8 @@ describe('shapes handler', () => {
     expect(results().at(-1)!.skipped).toEqual(['Tap a shape on the canvas.']);
   });
   it('keeps the last good session when a new one fails', () => {
+    // The handler logs the failure for debugging.
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
     handle({ ...generate, id: 5, photo: null as unknown as Pixels });
     expect(replies.at(-1)).toMatchObject({ type: 'error', id: 5 });
     handle({ type: 'redo', id: 4 });

@@ -43,11 +43,14 @@ export function createPreview(handlers: PreviewHandlers) {
 
   const toMm = (event: PointerEvent): Point => {
     const box = svg.getBoundingClientRect();
-    const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v));
+    // The drawing keeps its shape inside the element, centered, so there may be a blank margin.
+    const scale = Math.min(box.width / size.widthMm, box.height / size.heightMm);
+    const at = (pixel: number, start: number, side: number, mm: number) =>
+      Math.round(Math.min(mm, Math.max(0, (pixel - start - (side - mm * scale) / 2) / scale)) * 100) / 100;
     return [
-      clamp(((event.clientX - box.left) / box.width) * size.widthMm, size.widthMm),
-      clamp(((event.clientY - box.top) / box.height) * size.heightMm, size.heightMm),
-    ].map(v => Math.round(v * 100) / 100) as Point;
+      at(event.clientX, box.left, box.width, size.widthMm),
+      at(event.clientY, box.top, box.height, size.heightMm),
+    ];
   };
   svg.addEventListener('pointerdown', event => {
     points = [toMm(event)];
