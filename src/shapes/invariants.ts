@@ -57,6 +57,8 @@ export function checkInvariants(project: Project): string[] {
   project.objects.forEach((object, i) => {
     const base = bases[i]!;
     const later = bases.slice(i + 1).map(b => b.visible);
+    const under = new Uint8Array(width * height);
+    for (const mask of filled.slice(i + 1)) for (let p = 0; p < mask.length; p++) under[p]! |= mask[p]!;
     for (const id of [object.baseShape, ...object.toneShapes]) {
       const shape = shapes.get(id);
       if (!shape) {
@@ -69,7 +71,7 @@ export function checkInvariants(project: Project): string[] {
       for (let p = 0; p < visible.length; p++) {
         if (visible[p] && !filled[i]![p] && !nearEdge([base.visible], ...at(p))) outside++;
         if (visible[p] && !painted[p] && !nearEdge([shape.visible], ...at(p))) uncovered++;
-        if (painted[p] && !visible[p] && !later.some(l => contains(l, ...at(p))) && !nearEdge([shape.visible, ...later], ...at(p))) spill++;
+        if (painted[p] && !visible[p] && !under[p] && !nearEdge([shape.visible, ...later], ...at(p))) spill++;
       }
       if (outside) broken.push(`shape ${id} leaves its object at ${outside} points`);
       if (uncovered) broken.push(`shape ${id} paints less than it shows at ${uncovered} points`);

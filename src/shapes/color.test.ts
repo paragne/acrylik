@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { oklabImage, toPaintRange } from './color';
+import { oklabImage, oklabToHex, toPaintRange } from './color';
 
 describe('color', () => {
   it('converts white to OKLab', () => {
@@ -15,5 +15,12 @@ describe('color', () => {
     expect(out[2]).toBeCloseTo(-0.1);
     expect(out[3]).toBeCloseTo(0.55);
     expect(out[6]).toBeCloseTo(0.985);
+  });
+});
+
+describe('oklabToHex', () => {
+  it('reverses the conversion', () => {
+    const lab = oklabImage(new Uint8ClampedArray([135, 181, 224]), 1, 1);
+    expect(oklabToHex([lab[0]!, lab[1]!, lab[2]!])).toBe('#87b5e0');
   });
 });

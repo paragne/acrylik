@@ -195,3 +195,171 @@ input[aria-invalid='true'] {
   font-size: 1.125rem;
   font-weight: 600;
 }
+
+/* Editor */
+button,
+select,
+summary,
+input[type='number'],
+input[type='file'] {
+  min-height: 2.75rem;
+  color: inherit;
+  font: inherit;
+}
+
+button,
+select,
+input[type='number'] {
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+button {
+  min-width: 2.75rem;
+  cursor: pointer;
+}
+
+/* Pressed is shown by fill and a heavier edge, not by color alone. */
+button[aria-pressed='true'] {
+  border-width: 3px;
+  border-color: var(--text);
+  font-weight: 700;
+}
+
+button:disabled {
+  border-style: dashed;
+  color: var(--muted);
+  cursor: default;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+input[type='file'] {
+  width: 100%;
+}
+
+input[type='number'],
+select {
+  width: 100%;
+}
+
+input[type='color'] {
+  width: 4rem;
+}
+
+input[type='checkbox'] {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--text);
+}
+
+fieldset {
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.canvas-size {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.canvas-size .field {
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 0;
+}
+
+.status:empty,
+.editor [role='alert']:empty {
+  display: none;
+}
+
+.editor [role='alert'] {
+  margin-left: 0;
+  font-weight: 600;
+}
+
+.preview-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 75vh;
+  margin-top: 0.75rem;
+  background: #ffffff;
+  forced-color-adjust: none;
+  user-select: none;
+}
+
+/* Drawing tools take the finger; otherwise the page still scrolls over the picture. */
+.preview-svg.drawing {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.mix-key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mix-key li {
+  display: grid;
+  grid-template-columns: 2rem 3rem 1fr;
+  gap: 0.5rem;
+  align-items: start;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mix-key li div {
+  display: flex;
+  flex-direction: column;
+}
+
+.mix-key .recipe-parts {
+  font-size: 1rem;
+}
+
+.mix-number {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mix-swatch {
+  width: 3rem;
+  height: 3rem;
+}
+
+summary {
+  padding: 0.5rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
