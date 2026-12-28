@@ -20,6 +20,7 @@
     "spectral.js": "3.0.0"
   },
   "devDependencies": {
+    "@types/node": "24.19.5",
     "fast-png": "8.0.0",
     "happy-dom": "21.0.4",
     "typescript": "7.1.2",

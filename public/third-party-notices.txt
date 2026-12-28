@@ -59,3 +59,11 @@ SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
 FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
 ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+
+----
+
+Test photos in the source repository, from scikit-image
+
+coffee.png: Rachel Michetti, courtesy of Pikolo Espresso Bar (CC0)
+chelsea.png: Stefan van der Walt (CC0)
+astronaut.png: NASA, Eileen Collins (public domain)
