@@ -13,7 +13,8 @@
     "check": "tsc --noEmit",
     "test": "vitest run --dir src",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:browser": "node scripts/browser-check.mjs"
   },
   "dependencies": {
     "clipper2-ts": "3.0.1",
@@ -23,6 +24,7 @@
     "@types/node": "24.19.5",
     "fast-png": "8.0.0",
     "happy-dom": "21.0.4",
+    "playwright-core": "1.66.1",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"

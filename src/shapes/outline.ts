@@ -64,13 +64,18 @@ function slidingPairs(graph: Graph, look: number, strong: Uint8Array): Int32Arra
   return out;
 }
 
-/** Keeps frame vertices on the frame and the four canvas corners in place. */
-function frame(graph: Graph, p: Float64Array): void {
+/** Keeps frame vertices on the frame. */
+function frameKeeper(graph: Graph): (p: Float64Array) => void {
   const { position: at, width, height } = graph;
+  const held: number[] = [];
   for (let i = 0; i < at.length; i += 2) {
-    if (at[i] === 0 || at[i] === width) p[i] = at[i]!;
-    if (at[i + 1] === 0 || at[i + 1] === height) p[i + 1] = at[i + 1]!;
+    if (at[i] === 0 || at[i] === width) held.push(i);
+    if (at[i + 1] === 0 || at[i + 1] === height) held.push(i + 1);
   }
+  const index = Int32Array.from(held);
+  return p => {
+    for (let k = 0; k < index.length; k++) p[index[k]!] = at[index[k]!]!;
+  };
 }
 
 function fixedVertices(graph: Graph, pin?: Uint8Array): Uint8Array {
@@ -86,6 +91,7 @@ function fixedVertices(graph: Graph, pin?: Uint8Array): Uint8Array {
 /** Taubin smoothing: removes steps without shrinking shapes. */
 function flow(graph: Graph, start: Float64Array, next: Int32Array, iterations: number, pin?: Uint8Array): Float64Array {
   const fixed = fixedVertices(graph, pin);
+  const frame = frameKeeper(graph);
   let p = start.slice();
   let q = start.slice();
   for (let it = 0; it < iterations; it++) {
@@ -100,7 +106,7 @@ function flow(graph: Graph, start: Float64Array, next: Int32Array, iterations: n
           q[i + 1] = p[i + 1]! + k * ((p[a + 1]! + p[b + 1]!) / 2 - p[i + 1]!);
         }
       }
-      frame(graph, q);
+      frame(q);
       [p, q] = [q, p];
     }
   }
@@ -110,6 +116,7 @@ function flow(graph: Graph, start: Float64Array, next: Int32Array, iterations: n
 /** Pulls every line tight like a string, inside a tolerance around the reference. */
 function taut(graph: Graph, ref: Float64Array, next: Int32Array, iterations: number, tolerance: Float64Array, pin: Uint8Array): Float64Array {
   const fixed = fixedVertices(graph, pin);
+  const frame = frameKeeper(graph);
   let p = ref.slice();
   let q = ref.slice();
   for (let it = 0; it < iterations; it++) {
@@ -123,7 +130,7 @@ function taut(graph: Graph, ref: Float64Array, next: Int32Array, iterations: num
       const a = 2 * next[i]!, b = 2 * next[i + 1]!;
       let dx = (p[i]! + (p[a]! + p[b]!) / 2) / 2 - ref[i]!;
       let dy = (p[i + 1]! + (p[a + 1]! + p[b + 1]!) / 2) / 2 - ref[i + 1]!;
-      const moved = Math.hypot(dx, dy);
+      const moved = Math.sqrt(dx * dx + dy * dy);
       if (moved > tolerance[v]!) {
         dx *= tolerance[v]! / moved;
         dy *= tolerance[v]! / moved;
@@ -131,10 +138,17 @@ function taut(graph: Graph, ref: Float64Array, next: Int32Array, iterations: num
       q[i] = ref[i]! + dx;
       q[i + 1] = ref[i + 1]! + dy;
     }
-    frame(graph, q);
+    frame(q);
     [p, q] = [q, p];
+    if (it % 16 === 15 && settled(p, q)) break;
   }
   return p;
+}
+
+/** No point moved more than a thousandth of a pixel in the last step. */
+function settled(a: Float64Array, b: Float64Array): boolean {
+  for (let i = 0; i < a.length; i++) if (Math.abs(a[i]! - b[i]!) > 1e-3) return false;
+  return true;
 }
 
 function spread(values: Float64Array, next: Int32Array, times: number): Float64Array {

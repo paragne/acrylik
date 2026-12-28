@@ -59,11 +59,10 @@ export function mergeRegions(
   let count = area.length;
   const distance = (a: number, b: number) => {
     const u = sum[a]!, v = sum[b]!, m = area[a]!, n = area[b]!;
-    return Math.hypot(
-      (u[0] / m - v[0] / n) * lightnessWeight,
-      (u[1] / m - v[1] / n) * CHROMA_WEIGHT,
-      (u[2] / m - v[2] / n) * CHROMA_WEIGHT,
-    );
+    const dl = (u[0] / m - v[0] / n) * lightnessWeight;
+    const da = (u[1] / m - v[1] / n) * CHROMA_WEIGHT;
+    const db = (u[2] / m - v[2] / n) * CHROMA_WEIGHT;
+    return Math.sqrt(dl * dl + da * da + db * db);
   };
   /** Region b is absorbed into a. */
   const join = (a: number, b: number) => {

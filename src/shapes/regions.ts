@@ -22,12 +22,17 @@ export function quantize(lab: Float32Array, k = 24): Int32Array {
     centers.push([lab[i]!, lab[i + 1]!, lab[i + 2]!]);
   }
 
+  const flat = new Float64Array(centers.length * 3);
+  const load = () => centers.forEach((c, i) => flat.set(c, i * 3));
+  load();
   const closest = (i: number) => {
+    const l = lab[i]!, a = lab[i + 1]!, b = lab[i + 2]!;
     let best = 0, bestDistance = Infinity;
-    for (let c = 0; c < centers.length; c++) {
-      const d = distance(i, centers[c]!);
+    for (let c = 0; c < flat.length; c += 3) {
+      const dl = l - flat[c]!, da = a - flat[c + 1]!, db = b - flat[c + 2]!;
+      const d = dl * dl + da * da + db * db;
       if (d < bestDistance) {
-        best = c;
+        best = c / 3;
         bestDistance = d;
       }
     }
@@ -50,6 +55,7 @@ export function quantize(lab: Float32Array, k = 24): Int32Array {
       moved = Math.max(moved, ...next.map((v, j) => Math.abs(v - centers[c]![j]!)));
       centers[c] = next;
     });
+    load();
     if (moved < 1e-4) break;
   }
 
