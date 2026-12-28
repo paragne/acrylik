@@ -6,7 +6,7 @@ import { fillCrop, prepare } from '../src/shapes/image';
 import { checkInvariants } from '../src/shapes/invariants';
 import { segment } from '../src/shapes/segment';
 import { Session } from '../src/shapes/session';
-import { DEFAULT_CANVAS, DEFAULT_SETTINGS, type Depth, type Edit, type Point } from '../src/shapes/types';
+import { DEFAULT_CANVAS, DEFAULT_SETTINGS, PRESETS, type Depth, type Edit, type Point } from '../src/shapes/types';
 
 const table = buildTable();
 const image = { blobKey: 'test', crop: [0, 0, 1, 1] as [number, number, number, number], rotation: 0 };
@@ -21,7 +21,7 @@ export function checkRandomEdits(name: (typeof PHOTOS)[number]): void {
     const rgb = prepare(src, fillCrop(src.width, src.height, 0, canvas, [0.5, 0.5]), 0, 350, {
       brightness: 0, contrast: 0, saturation: 0,
     });
-    const session = new Session(segment(rgb, canvas, DEFAULT_SETTINGS), DEFAULT_SETTINGS);
+    let session = new Session(segment(rgb, canvas, DEFAULT_SETTINGS), DEFAULT_SETTINGS);
 
     let seed = 7 + PHOTOS.indexOf(name);
     const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -46,7 +46,19 @@ export function checkRandomEdits(name: (typeof PHOTOS)[number]): void {
 
     const accepted: Record<string, number> = {};
     let skipped = 0;
+    const check = (label: string) => {
+      const { project, quality } = build(session.model(), DEFAULT_SETTINGS, table, { smoothness: 1, image });
+      expect(checkInvariants(project), label).toEqual([]);
+      expect(quality.crossings, label).toBe(0);
+    };
     for (let i = 0; i < ATTEMPTS; i++) {
+      // Halfway, and at the end, the photo is processed again with other settings and the edits replayed.
+      if (i === ATTEMPTS / 2 || i === ATTEMPTS - 1) {
+        const edits = session.edits;
+        session = new Session(segment(rgb, canvas, PRESETS.simple), DEFAULT_SETTINGS);
+        session.load(edits);
+        check(`attempt ${i}: regeneration`);
+      }
       const op = Math.floor(random() * 7);
       let label: string;
       if (op === 5 || op === 6) {
@@ -66,9 +78,7 @@ export function checkRandomEdits(name: (typeof PHOTOS)[number]): void {
         label = next.op === 'detail' ? `detail ${next.amount}` : next.op;
       }
       accepted[label] = (accepted[label] ?? 0) + 1;
-      const { project, quality } = build(session.model(), DEFAULT_SETTINGS, table, { smoothness: 1, image });
-      expect(checkInvariants(project), `attempt ${i}: ${label}`).toEqual([]);
-      expect(quality.crossings, `attempt ${i}: ${label}`).toBe(0);
+      check(`attempt ${i}: ${label}`);
     }
     console.log(name, JSON.stringify(accepted), `skipped ${skipped}`);
     for (const label of ['setDepth', 'mergeObjects', 'splitObject', 'detail 1', 'detail -1', 'undo', 'redo']) {

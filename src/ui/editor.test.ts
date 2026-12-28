@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SETTINGS, PRESETS, type Path, type Project, type Shape } from '../shapes/types';
+import { DEFAULT_SETTINGS, PRESETS, type Path, type Pixels, type Project, type Shape } from '../shapes/types';
 import { createEditor } from './editor';
 import type { ShapesClient, ShapesHandlers, ShapesResult } from './shapes-client';
 
@@ -25,7 +25,7 @@ const project = (extra: Partial<Project> = {}): Project => ({
 });
 const result = (extra: Partial<ShapesResult> = {}): ShapesResult => ({
   type: 'result', id: 1, stage: 'full', ms: 3200, canUndo: false, canRedo: false, skipped: [], project: project(),
-  underlay: { width: 1, height: 1, data: new Uint8ClampedArray(4) }, ...extra,
+  underlay: { width: 1, height: 1, data: new Uint8ClampedArray(4) }, generated: true, ...extra,
 });
 
 let handlers: ShapesHandlers;
@@ -38,6 +38,7 @@ const mockClient = () => ({
 });
 let client: ReturnType<typeof mockClient>;
 let root: HTMLElement;
+let load: (file: File) => Promise<Pixels>;
 const tick = () => new Promise(resolve => setTimeout(resolve));
 
 const button = (name: string) => [...root.querySelectorAll('button')].find(b => b.textContent === name)!;
@@ -70,9 +71,10 @@ async function show(extra: Partial<ShapesResult> = {}) {
 
 beforeEach(async () => {
   client = mockClient();
+  load = async () => ({ width: 400, height: 200, data: new Uint8ClampedArray(400 * 200 * 4) });
   root = createEditor({
     connect: h => ((handlers = h), client),
-    loadPhoto: async () => ({ width: 400, height: 200, data: new Uint8ClampedArray(400 * 200 * 4) }),
+    loadPhoto: file => load(file),
     toUrl: async () => 'blob:underlay',
   });
   document.body.replaceChildren(root);
@@ -195,6 +197,49 @@ describe('advanced controls', () => {
   it('shows how long processing took', async () => {
     await show({ stage: 'preview', ms: 800 });
     await show({ ms: 3200 });
+    expect(root.textContent).toContain('Preview 0.8 s, full 3.2 s');
+  });
+});
+
+describe('found in review', () => {
+  it('does not let a slower, older photo replace a newer one', async () => {
+    const finish: ((p: Pixels) => void)[] = [];
+    load = () => new Promise(resolve => finish.push(resolve));
+    await choose();
+    await choose();
+    const sized = (width: number) => ({ width, height: width, data: new Uint8ClampedArray(4) });
+    finish[1]!(sized(20));
+    await tick();
+    finish[0]!(sized(10));
+    await tick();
+    expect(client.generate.mock.lastCall![0].photo.width).toBe(20);
+  });
+  it('warns when a shared mix is far off for some area', async () => {
+    const [mix] = project().mixes;
+    await show({ project: project({ mixes: [{ ...mix!, distance: 0.09 }] }) });
+    expect(root.querySelector('.mix-key')!.textContent).toContain('Some areas sharing this mix will look different.');
+    expect(root.querySelector('.mix-key')!.textContent).not.toContain("can't reach");
+  });
+  it('says it is working while an edit is processed', async () => {
+    await show({ canUndo: true });
+    button('Undo').click();
+    expect(root.querySelector('.status')!.textContent).toBe('Updating shapes…');
+    await show({ generated: false });
+    expect(root.querySelector('.status')!.textContent).toBe('');
+  });
+  it('asks for a second tap before reset', async () => {
+    await show();
+    expect(button('Reset').disabled).toBe(true);
+    await show({ canUndo: true });
+    button('Reset').click();
+    expect(client.reset).not.toHaveBeenCalled();
+    button('Tap again to reset').click();
+    expect(client.reset).toHaveBeenCalledTimes(1);
+  });
+  it('keeps the generation time when an edit reply arrives', async () => {
+    await show({ stage: 'preview', ms: 800 });
+    await show({ ms: 3200 });
+    await show({ ms: 100, generated: false });
     expect(root.textContent).toContain('Preview 0.8 s, full 3.2 s');
   });
 });

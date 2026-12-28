@@ -1,5 +1,5 @@
 import type { TableRow } from '../mixing/mixer';
-import { bleed, labelPoint, pathArea } from './geometry';
+import { bleed, labelPoint, pathArea, without } from './geometry';
 import { cloneModel, normalize, type Model } from './model';
 import { trace, type Outlines } from './outline';
 import type { Quality } from './quality';
@@ -132,10 +132,16 @@ export function build(
   });
 
   const { mixes, mixOf } = assignMixes(drafts.map(d => ({ lab: d.target, areaMm2: d.areaMm2 })), table, settings.maxMixes);
+  // A base's number belongs where the base still shows, not on one of its tones.
+  const uncovered = (shape: Omit<Shape, 'mix' | 'label'>): Path => {
+    if (shape.kind !== 'base') return shape.visible;
+    const tones = drafts.filter(d => d.object === shape.object && d.kind !== 'base').map(d => d.visible);
+    return without(shape.visible, tones) ?? shape.visible;
+  };
   const shapes = drafts.map(({ areaMm2, ...shape }, i): Shape => ({
     ...shape,
     mix: mixOf[i]!,
-    label: labelPoint(shape.visible, canvas),
+    label: labelPoint(uncovered(shape), canvas),
   }));
 
   return {

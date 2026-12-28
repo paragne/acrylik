@@ -5,7 +5,8 @@ import { fillCrop, prepare } from './image';
 import { checkInvariants } from './invariants';
 import { assignMixes } from './recipes';
 import { segment } from './segment';
-import { flat, scene } from './test-scene';
+import { flat, paintModel, scene } from './test-scene';
+import { contains } from './geometry';
 import { DEFAULT_CANVAS, DEFAULT_SETTINGS, type Pixels, type Rgb } from './types';
 
 const table = buildTable();
@@ -42,6 +43,14 @@ describe('build', () => {
   });
   it('accepts tiny and very wide photos', () => {
     for (const rgb of [photo(8, 8), photo(4000, 200)]) expect(checkInvariants(run(rgb).project)).toEqual([]);
+  });
+  it('keeps the base number off the tones', () => {
+    // A tone covers the middle of its object, where the number would otherwise go.
+    const model = paintModel(200, 200, (x, y) => [1, Math.hypot(x - 100, y - 100) < 50 ? 7 : 0]);
+    const { project: p } = build(model, DEFAULT_SETTINGS, table, { smoothness: 1, image });
+    const [base, tone] = p.shapes;
+    const { x, y, leader } = base!.label;
+    expect(contains(tone!.visible, ...(leader ?? ([x, y] as [number, number])))).toBe(false);
   });
   it('notices a broken project', () => {
     const broken = structuredClone(project);

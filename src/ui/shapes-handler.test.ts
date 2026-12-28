@@ -52,7 +52,14 @@ describe('shapes handler', () => {
     vi.spyOn(console, 'error').mockImplementationOnce(() => {});
     handle({ ...generate, id: 5, photo: null as unknown as Pixels });
     expect(replies.at(-1)).toMatchObject({ type: 'error', id: 5 });
-    handle({ type: 'redo', id: 4 });
+    // The client has moved on to the newer id.
+    handle({ type: 'redo', id: 5 });
+    expect(results().at(-1)).toMatchObject({ id: 5, generated: false });
     expect(results().at(-1)!.project.edits).toHaveLength(1);
+  });
+  it('asks for the photo again when there is nothing to edit', () => {
+    const fresh = setup();
+    fresh.handle({ type: 'undo', id: 1 });
+    expect(fresh.replies).toEqual([{ type: 'error', id: 1, message: 'Choose the photo again.' }]);
   });
 });

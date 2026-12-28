@@ -1,4 +1,4 @@
-import { EndType, FillRule, inflatePathsD, intersectD, JoinType, unionD, type PathsD } from 'clipper2-ts';
+import { differenceD, EndType, FillRule, inflatePathsD, intersectD, JoinType, unionD, type PathsD } from 'clipper2-ts';
 import { MinHeap } from './heap';
 import type { Canvas, Label, Path } from './types';
 
@@ -68,6 +68,17 @@ export function bleed(visible: Path, later: readonly Path[], mm: number, canvas:
   const outer = rings.reduce((a, b) => (ringArea(b) > ringArea(a) ? b : a));
   const holes = rings.filter(r => ringArea(r) < 0 && contains({ rings: [outer] }, r[0]!, r[1]!));
   return { rings: [outer, ...holes] };
+}
+
+/** The largest piece of `path` left after taking the others away, or undefined if nothing is. */
+export function without(path: Path, others: readonly Path[]): Path | undefined {
+  if (!others.length) return path;
+  const rings = differenceD(toClipper(path), others.flatMap(toClipper), FillRule.NonZero, PRECISION).map(points =>
+    Float32Array.from(points.flatMap(p => [p.x, p.y])),
+  );
+  if (!rings.length) return undefined;
+  const outer = rings.reduce((a, b) => (ringArea(b) > ringArea(a) ? b : a));
+  return { rings: [outer, ...rings.filter(r => ringArea(r) < 0 && contains({ rings: [outer] }, r[0]!, r[1]!))] };
 }
 
 /** The point farthest from any edge. */

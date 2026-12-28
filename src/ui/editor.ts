@@ -29,6 +29,9 @@ function mixRow(mix: Mix): HTMLLIElement {
     el('span', { className: 'note', text: `About ${Math.ceil(mix.millilitres)} ml` }),
   );
   if (mix.outOfRange) text.append(el('span', { className: 'note', text: "These paints can't reach this color. This is the nearest mix." }));
+  else if (mix.distance > 0.06) {
+    text.append(el('span', { className: 'note', text: 'Some areas sharing this mix will look different. Allow more paint mixes in Advanced.' }));
+  }
   const strong = strongNote(mix.parts);
   if (strong) text.append(el('span', { className: 'note', text: strong }));
   const row = el('li', {}, el('span', { className: 'mix-number', text: String(mix.id) }), text);
@@ -48,6 +51,8 @@ export function createEditor({ connect, loadPhoto, toUrl }: EditorDependencies):
   let draft: Point[] = [];
   let times: { preview?: number; full?: number } = {};
   let shown = 0;
+  let chosenPhoto = 0;
+  let resetArmed = false;
 
   const status = el('p', { className: 'status' });
   status.setAttribute('role', 'status');
@@ -71,9 +76,9 @@ export function createEditor({ connect, loadPhoto, toUrl }: EditorDependencies):
     URL.revokeObjectURL(underlay);
     underlay = url;
     project = result.project;
-    if (result.stage === 'preview') times = { preview: result.ms };
-    else {
-      times = { ...times, full: result.ms };
+    // Only processing the photo counts as its time, not later edits.
+    if (result.generated) times = result.stage === 'preview' ? { preview: result.ms } : { ...times, full: result.ms };
+    if (result.stage === 'full') {
       edits = result.project.edits;
       editCanvas = result.project.canvas;
       status.textContent = '';
@@ -84,6 +89,8 @@ export function createEditor({ connect, loadPhoto, toUrl }: EditorDependencies):
     }
     if (!project.objects.some(o => o.id === selected)) selected = undefined;
     undo.disabled = !result.canUndo;
+    reset.disabled = !result.canUndo;
+    disarmReset();
     redo.disabled = !result.canRedo;
     render();
   }
@@ -113,8 +120,19 @@ export function createEditor({ connect, loadPhoto, toUrl }: EditorDependencies):
     });
   }
 
-  function send(edit: Edit) {
+  function working() {
     problem.textContent = '';
+    status.textContent = 'Updating shapes…';
+    disarmReset();
+  }
+
+  function disarmReset() {
+    resetArmed = false;
+    reset.textContent = 'Reset';
+  }
+
+  function send(edit: Edit) {
+    working();
     client.edit(edit);
   }
 
@@ -185,13 +203,19 @@ export function createEditor({ connect, loadPhoto, toUrl }: EditorDependencies):
     if (!chosen) return;
     problem.textContent = '';
     status.textContent = 'Reading the photo…';
+    const turn = ++chosenPhoto;
+    let loaded: Pixels;
     try {
-      photo = await loadPhoto(chosen);
+      loaded = await loadPhoto(chosen);
     } catch (error) {
+      if (turn !== chosenPhoto) return;
       status.textContent = '';
       problem.textContent = (error as Error).message;
       return;
     }
+    // A photo chosen later may have been read first.
+    if (turn !== chosenPhoto) return;
+    photo = loaded;
     photoNumber++;
     edits = [];
     selected = undefined;
@@ -267,10 +291,25 @@ export function createEditor({ connect, loadPhoto, toUrl }: EditorDependencies):
   [brush.min, brush.max, brush.step, brush.value] = ['3', '30', '1', String(state.brushMm)];
   brush.addEventListener('input', () => (state.brushMm = brush.valueAsNumber));
 
-  const undo = button('Undo', () => client.undo());
-  const redo = button('Redo', () => client.redo());
-  const reset = button('Reset', () => client.reset());
-  undo.disabled = redo.disabled = true;
+  const undo = button('Undo', () => {
+    working();
+    client.undo();
+  });
+  const redo = button('Redo', () => {
+    working();
+    client.redo();
+  });
+  // Reset cannot be undone, so it takes a second tap.
+  const reset = button('Reset', () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      reset.textContent = 'Tap again to reset';
+      return;
+    }
+    working();
+    client.reset();
+  });
+  undo.disabled = redo.disabled = reset.disabled = true;
 
   const key = el('ol', { className: 'mix-key' });
   const hint = el('p', { className: 'note' });

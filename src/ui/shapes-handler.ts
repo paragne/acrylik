@@ -30,6 +30,8 @@ export interface ShapesResult {
   id: number;
   project: Project;
   stage: 'preview' | 'full';
+  /** From processing the photo, not from an edit. */
+  generated: boolean;
   ms: number;
   canUndo: boolean;
   canRedo: boolean;
@@ -45,7 +47,6 @@ export type ShapesReply =
   | { type: 'error'; id: number; message: string };
 
 interface Current {
-  id: number;
   session: Session;
   input: GenerateInput;
   underlay: Pixels;
@@ -60,14 +61,19 @@ function rgba({ width, height, rgb }: Rgb): Pixels {
 export function createShapesHandler(table: readonly TableRow[], post: (reply: ShapesReply) => void) {
   let current: Current | undefined;
 
-  function reply({ id, session, input, underlay }: Current, stage: 'preview' | 'full', started: number, skipped: string[]) {
+  function reply(
+    { session, input, underlay }: Current,
+    { id, stage, generated }: Pick<ShapesResult, 'id' | 'stage' | 'generated'>,
+    started: number,
+    skipped: string[],
+  ) {
     const { project } = build(session.model(), input.settings, table, {
       smoothness: input.smoothness,
       image: input.image,
     });
     project.edits = session.edits;
     post({
-      type: 'result', id, project, stage, skipped, underlay,
+      type: 'result', id, project, stage, generated, skipped, underlay,
       ms: performance.now() - started,
       canUndo: session.canUndo,
       canRedo: session.canRedo,
@@ -82,8 +88,8 @@ export function createShapesHandler(table: readonly TableRow[], post: (reply: Sh
       const rgb = prepare(photo, image.crop, image.rotation as Rotation, edge, adjust);
       const session = new Session(segment(rgb, canvas, settings), settings);
       const skipped = session.load(edits);
-      const next = { id, session, input, underlay: rgba(rgb) };
-      reply(next, stage, started, skipped);
+      const next = { session, input, underlay: rgba(rgb) };
+      reply(next, { id, stage, generated: true }, started, skipped);
       current = next;
     }
   }
@@ -94,12 +100,16 @@ export function createShapesHandler(table: readonly TableRow[], post: (reply: Sh
         generate(request.id, request);
         return;
       }
-      if (!current || current.id !== request.id) return;
+      // Edits apply to the last photo that worked, even if a newer one failed.
+      if (!current) {
+        post({ type: 'error', id: request.id, message: 'Choose the photo again.' });
+        return;
+      }
       const started = performance.now();
       let skipped: string | undefined;
       if (request.type === 'edit') skipped = current.session.apply(request.edit).skipped;
       else current.session[request.type]();
-      reply(current, 'full', started, skipped ? [skipped] : []);
+      reply(current, { id: request.id, stage: 'full', generated: false }, started, skipped ? [skipped] : []);
     } catch (error) {
       console.error(error);
       post({ type: 'error', id: request.id, message: 'Something went wrong while making the shapes. Try a simpler preset.' });
