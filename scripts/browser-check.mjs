@@ -73,8 +73,12 @@ try {
     await press('Undo');
     await press('Redo');
     if ((await count()) !== after) problems.push('redo did not restore the shapes');
+    const notes = await page.locator('[role="alert"]').textContent();
+    if (notes) console.log(`${width} ${scheme}: ${notes}`);
+    if (await page.getByRole('button', { name: 'Undo', exact: true }).isDisabled()) problems.push('nothing to undo after editing');
     await press('Simple');
     await finished(page);
+    if (await page.getByRole('button', { name: 'Undo', exact: true }).isDisabled()) console.log(`${width} ${scheme}: no edit survived the preset change`);
     await page.waitForTimeout(500);
     await page.locator('summary').click();
     await page.screenshot({ path: `${OUT}/advanced-${width}-${scheme}.png`, fullPage: true });

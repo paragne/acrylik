@@ -71,6 +71,18 @@ describe('assignMixes', () => {
       expect(mix.distance).toBeGreaterThanOrEqual(d - 1e-9);
     });
   });
+  it('uses the whole mix budget', () => {
+    expect(mixes).toHaveLength(5);
+  });
+  it('does not claim the paints cannot reach a color just because mixes were shared', () => {
+    const reachable = [toLab('#f4f4f4'), toLab('#808080'), toLab('#b23b34')].map(lab => ({ lab, areaMm2: 100 }));
+    const shared = assignMixes(reachable, table, 1).mixes[0]!;
+    expect(shared.distance).toBeGreaterThan(0.06);
+    expect(shared.outOfRange).toBe(false);
+  });
+  it('says when the paints cannot reach a color', () => {
+    expect(assignMixes([{ lab: toLab('#00ff00'), areaMm2: 100 }], table, 5).mixes[0]!.outOfRange).toBe(true);
+  });
   it('never asks for less than 1 ml', () => {
     expect(assignMixes([targets[0]!], table, 5).mixes[0]!.millilitres).toBe(1);
   });

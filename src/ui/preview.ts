@@ -4,7 +4,7 @@ import type { Path, Point, Project } from '../shapes/types';
 import type { EditorState } from './editor-state';
 
 const NS = 'http://www.w3.org/2000/svg';
-const NUMBER_MM = 3;
+const NUMBER_MM = 4.5;
 
 export function svgEl<K extends keyof SVGElementTagNameMap>(
   tag: K,
