@@ -1,0 +1,6 @@
+{
+  "name": "acrylik",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "acrylik.paragone.dev", "custom_domain": true }]
+}
