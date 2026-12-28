@@ -17,6 +17,8 @@ export interface Model {
   canvas: Canvas;
   /** OKLab in the paint range, not smoothed: used for target colors. */
   lab: Float32Array;
+  /** Regions before the edges were cleaned up, to measure how far lines moved. */
+  raw?: Int32Array;
   /** Small source regions, for raising detail. */
   fine: Int32Array;
   object: Int32Array;

@@ -77,6 +77,8 @@ export function segment(image: Rgb, canvas: Canvas, settings: Settings): Model {
   let joint = merge(combined(object, level), minimum, { group: object });
   joint = merge(split(enforceWidth(joint, width, height, radius, object)), minimum, { group: object });
 
+  const raw = joint;
+
   // Smooth the object edges first, then fit the tone shapes inside them.
   object = merge(split(regularize(object, width, height, OBJECT_EDGE_MM * scale)), minimum * 4);
   joint = merge(combined(joint, object), minimum, { group: object });
@@ -84,7 +86,7 @@ export function segment(image: Rgb, canvas: Canvas, settings: Settings): Model {
   joint = merge(inside(joint), minimum, { group: object });
   joint = merge(inside(joint), minimum * 1.4, { group: object });
 
-  return normalize(assemble(width, height, canvas, lab, fine, object, joint), settings);
+  return normalize({ ...assemble(width, height, canvas, lab, fine, object, joint), raw }, settings);
 }
 
 /** Names the base of each object, marks shadows and highlights, and guesses depth. */
