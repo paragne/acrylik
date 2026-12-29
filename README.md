@@ -4,7 +4,7 @@ Turn a photo into paintable outlines, a step-by-step layer plan and mixing recip
 
 acrylik runs entirely in your browser. Your photos never leave your device: there is no account, no upload and no tracking.
 
-**Status:** early development. Paint mixing works; photos, outlines and the layer plan are not built yet.
+**Status:** early development. Paint mixing works, and a photo can be turned into smooth, numbered shapes with a mix for each. You can correct the depth, merge, split and simplify or add detail, with undo. Printable outlines and the step-by-step layer plan are not built yet.
 
 ## Planned for version 1
 
@@ -24,7 +24,10 @@ npm ci
 npm run dev
 npm test
 npm run build
+npm run check:browser   # after a build; needs Chromium, set CHROMIUM if it is not /usr/bin/chromium
 ```
+
+The tests check the outline limits on the four photos in `test/fixtures/` and run 200 random edits on each, so they take several minutes.
 
 ## License
 

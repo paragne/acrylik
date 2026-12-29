@@ -94,7 +94,9 @@ export function solve(target: Lab, table: readonly TableRow[]): Solution {
   let bestScore = Infinity;
   let distance = Infinity;
   for (const row of table) {
-    const d = Math.hypot(row.lab[0] - target[0], row.lab[1] - target[1], row.lab[2] - target[2]);
+    // Not Math.hypot, which is several times slower over 36,000 rows.
+    const dl = row.lab[0] - target[0], da = row.lab[1] - target[1], db = row.lab[2] - target[2];
+    const d = Math.sqrt(dl * dl + da * da + db * db);
     const score = d + EXTRA_TUBE_PENALTY * (row.recipe.length - 1);
     if (score < bestScore) {
       best = row;
